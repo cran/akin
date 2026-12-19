@@ -1,24 +1,24 @@
 #' @title One-hot Encoder Of Tiled Data
 #'
-#' @description One-hot encodes tiled data.
+#' @description Tiles and one-hot encodes tiled data.
 #'
-#' @param readpath character, length 1. Path to source data that is readable with [data.table::fread]
+#' @param readpath character, length 1. Path to a source data that is readable with [data.table::fread]
 #' @param rows integer length 1. Number of rows in each data subset. Internally, it determines the total
 #'   number of subsets before the vertical split
 #' @param splits integer, length 1. Number of vertical data splits in each subset, see [splitV]. Recommended for
 #'   very wide data frames. When \code{splits = 0}, no vertical splitting occurs
 #' @param omc character length 1. \strong{O}utput \strong{m}atrix \strong{c}lass. Default, "dgCMatrix". Other option:
 #' "matrix"
-#' @param ... reserved for [splitH] function arguments, such as \code{dropcols} or \code{orn = TRUE} which is needed for
+#' @param ... reserved for [splitH] function arguments, such as \code{dropcols} or \code{orn = TRUE} which is required for
 #' single matrix output
 #'
 #' @details This utility reads the data in disjoint subsets, tiles them and then one-hot encodes each tile. Encoded
-#' tiles are returned as nested list of matrices, as a single matrix, as data frame or as a two-component data frame
+#' tiles are returned as nested list of matrices, as a single matrix, as a data frame or as a two-component data frame
 #' and sparse matrix list, decided through combinations of \code{dropcols}, \code{omc} and \code{orn} values.
 #'
 #' NOTE 1: traceability is assured by assembling the data as character names and values from columns marked for encoding.
-#' As side effect, at run time the encoding is reported as being applied to "integer(ish)" values only with no loss in
-#' accuracy. Empty source data columns gain the "NA" suffix and become single-column, single-valued matrices.
+#' As side effect, at run time, the encoding is reported as being applied to "integer(ish)" values only with no loss in
+#' accuracy. Empty source data columns gain suffix "NA" and become single-column, single-value matrices.
 #'
 #' NOTE 2: this utility implements background, processing. Check "Security Considerations" in \strong{callr}
 #' package documentation.
@@ -46,7 +46,7 @@
 #'
 #' @seealso [splitH], [splitV], [oneHot], \link[listenv]{listenv}, \link[Matrix]{Matrix}
 #'
-#' @keywords conversion
+#' @keywords numeric
 #'
 #' @export
 #'
@@ -107,7 +107,7 @@
 #' m = tileHot(readpath = tempf                               # low cardinality "Species"
 #'           , rows = 14
 #'           , splits = 3
-#'           , orn = TRUE,                                    # needed for matrix output
+#'           , orn = TRUE                                     # needed for matrix output
 #'           , print = FALSE)
 #' print(m)                                                   # 150x126 sparse matrix
 #'
@@ -150,24 +150,26 @@
 #'
 
 tileHot = function(readpath, rows, splits, omc = 'dgCMatrix', ...) {
+                    on.exit(M <- rez <- en <- NULL, add = TRUE)
                     encode = as.symbol('encode')
                   readpath = if (file.exists(readpath)) {normalizePath(readpath)
                              } else {stop('no file at source location!', call. = FALSE)}
                   delayedAssign('rn.x', 1:n.x )
-                      info = match.fun(info, descend = FALSE)
+                      info = match.fun(info)
                       ptot = r_bg(function(info, readpath) {
                                                          info(readpath, show.info = FALSE)[[1L]]
                                }, args = list(info, readpath), user_profile = FALSE, supervise = TRUE)
-                  on.exit(M <- NULL, add = TRUE); on.exit(rez <- NULL, add = TRUE); on.exit(en <- NULL, add = TRUE)
+                  on.exit(try(ptot$kill()), add = TRUE)
                        evd = if (...length() > 0L) {
                                     as.list(match.call(expand.dots = FALSE)$...)}
                        dropcols = eval(evd$dropcols)
                        orn = eval(evd$orn)
                        omc = match.arg(omc, choices = c('matrix', 'dgCMatrix'))
-                     prest = if (!is.null(dropcols) && isTRUE(orn)) {
-                                                r_bg(function(fread, readpath, dropcols) {
-                                                              fread(readpath, select = dropcols)
-                              }, args = list(fread, readpath, dropcols), user_profile = FALSE, supervise = TRUE)}
+                 if (!is.null(dropcols) && isTRUE(orn)) {
+                     prest = r_bg(function(fread, readpath, dropcols) {
+                                              fread(readpath, select = dropcols)
+                               }, args = list(fread, readpath, dropcols), user_profile = FALSE, supervise = TRUE)
+                     on.exit(try(prest$kill()), add = TRUE)}
                          r = splitH(readpath)
                        n.x = if('ready' %in% ptot$poll_io(500)['process']) {
                                                                              ptot$get_result()}
@@ -181,19 +183,21 @@ tileHot = function(readpath, rows, splits, omc = 'dgCMatrix', ...) {
                        if (splits > 0L) {
                             v[[i]] = do.call(splitV, list(r(rows, ...), splits))
                             for (j in seq(along=v[[i]])) {
-                              if (exists('srn', as.environment(v[[i]][[j]]))) {
-                                                      idx = v[[i]][[j]]$srn
-                                                      v[[i]][[j]][, let('srn', NULL)]}}
-                            v[[i]] = lapply(v[[i]], \(k) k[, lapply(names(.SD), \(i) paste0(i, '.', .SD[[i]]))])
+                               vij = v[[i]][[j]]
+                              if (exists('srn', as.environment(vij))) {
+                                                      idx = vij$srn
+                                                      vij[, let('srn', NULL)]}}
+                            vi = lapply(v[[i]], \(k) k[, lapply(names(.SD), \(i) paste0(i, '.', .SD[[i]]))])
                     } else if (splits == 0L) {
                                   v[[i]] = r(rows, ...)
-                             if (exists('srn', as.environment(v[[i]]))) {
-                                                     idx = v[[i]]$srn
-                                                     v[[i]][, let(srn, NULL)]}
-                                  v[[i]] = v[[i]][, lapply(names(.SD), \(i) paste0(i, '.', .SD[[i]]))]}
-                            n = c(n, unique(rapply(v[[i]], f = \(i) Reduce(\(x,y) `c`(x,y), i), how = 'unlist')))
-                      en[[i]] = rapply(object = v[[i]], f = oneHot, how = 'unlist', type = encode)
-                       v[[i]] <- NULL
+                                      vi = v[[i]]
+                             if (exists('srn', as.environment(vi))) {
+                                                     idx = vi$srn
+                                                     vi[, let(srn, NULL)]}
+                                  vi = vi[, lapply(names(.SD), \(i) paste0(i, '.', .SD[[i]]))]}
+                            n = c(n, unique(rapply(vi, f = \(i) Reduce(\(x,y) `c`(x,y), i), how = 'unlist')))
+                      en[[i]] = rapply(object = vi, f = oneHot, how = 'unlist', type = encode)
+                          vi <- NULL
                       if (isTRUE(orn)) {
                         lapply(seq(along=en[[i]]), \(j) dimnames(en[[i]][[j]])[[1L]] <- idx)
                    }}

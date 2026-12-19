@@ -5,8 +5,8 @@
 #' @param subchain character, length 1, e.g. a peptide sequence. White space is removed
 #' @param chain (named) character, length 1 or a (named) list of such characters such as a
 #'   list of protein chains obtained from a \emph{fasta} file. White space is removed
-#' @param outlist logical. Default, FALSE, the output is a (named) integer vector of locations. Otherwise,
-#'   it is a (named) list of location vectors, each corresponding to a chain in a list of chains
+#' @param outlist logical. Default, FALSE, the output is a (named) integer vector of locations. TRUE,
+#'   a (named) list of location vectors, each corresponding to a chain in a list of chains
 #' @param named logical. Default, FALSE. Output is not named. Otherwise, the output is named
 #' @param all. logical, default FALSE, returns the leftmost or the rightmost location inside the chain.
 #'   When TRUE, returns all locations inside the chain for each chain in a list
@@ -18,11 +18,11 @@
 #' @details Wrapper to [base::gregexpr], the function scans all chains in a list of chains to find subchain locations.
 #' The location is defined as the position inside the chain relative to the left end of the chain of the first subchain character.
 #'
-#' @returns A (named) integer or a (named) list of integer vectors of \code{subchain} locations inside the \code{chain}.
+#' @returns A (named) integer or a (named) list of integer vectors of \code{subchain} locations inside \code{chain}(s).
 #'
 #' @seealso \link[base]{gregexpr}
 #'
-#' @keywords Proteomics
+#' @keywords proteomics
 #'
 #' @export
 #'
@@ -48,7 +48,7 @@
 #' findLoc(subchain, chain, all. = TRUE)
 #' findLoc(subchain, chain, which = max)
 #' findLoc(subchain, chain)                                               # default location
-#' findLoc(subchain, chain, which = max, ignore.case = FALSE)             # not ignoring the case
+#' findLoc(subchain, chain, which = max, ignore.case = FALSE)             # Error
 #'
 #' }
 #'
@@ -63,7 +63,7 @@
                  if (isTRUE(nchar(chain) < nchar(subchain))) {stop('the chain is too short!', call. = FALSE)
                 } else {
                     which = substitute(which)
-                    which = match.fun(match.arg(as.character(which), choices = c('min', 'max')), descend = FALSE)
+                    which = match.fun(match.arg(as.character(which), choices = c('min', 'max')))
                         w = listenv(); v = listenv()
                         v = gregexpr(subchain, chain, ignore.case, perl, fixed, useBytes)
                  names(v) = nc

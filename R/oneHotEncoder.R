@@ -17,7 +17,7 @@
 #' Decoding returns a (named) vector or a warning. List vectors are returned unlisted. Integer(ish) vectors,
 #' converted to integer, character vectors - to factor, double or logical vector types remain unchanged.
 #'
-#'@keywords conversion
+#'@keywords numeric
 #'
 #'@export
 #'
@@ -38,8 +38,8 @@
 #'
 #' # 2. Type "logical" with missing values
 #'
-#' y = c(TRUE, TRUE, NA, FALSE, TRUE, NA) # logical, length 6 with missing values
-#' typeof(y)
+#' y = c(TRUE, TRUE, NA, FALSE, TRUE, NA)
+#' typeof(y)                              # logical, length 6 with missing values
 #' a = oneHot(y, encode, 'matrix')
 #' print(a)                               # a dense matrix
 #' b = oneHot(a, decode)                  # revert
@@ -50,7 +50,7 @@
 #' # 3. iris data
 #'
 #' data(iris)
-#' a = lapply(iris, oneHot, encode)       # encode entire data
+#' a = lapply(iris, oneHot, encode)       # encode entire data set
 #' b = as.data.frame(
 #'          lapply(a, oneHot, decode)     # revert
 #'      )
@@ -60,7 +60,7 @@
 #' # 4. Illicit states in one-hot encoding
 #'
 #' `3.41` = c(1,0,0,1,1,0,0,1)            # encoded type "double"
-#' `0.12` = c(0,1,0,0,0,1,1,0)
+#' `0.12` = c(0,1,0,0,0,1,1,0)            # encoded type "double"
 #'  a = cbind(`3.41`, `0.12`)             # form encoded matrix
 #'  print(a)                              # matrix resembling one-hot encoding
 #'  x = oneHot(a, decode)                 # illicit state detected
@@ -100,7 +100,7 @@ oneHot = function(x, type, omc = 'dgCMatrix', verbose = TRUE) {
                     if (any(sms) && verbose) cat('\nillicit state at row(s) ', which(sms), ' in input!\n')
                     rn.x = dimnames(x)[[1L]]
                      n.x = dimnames(x)[[2L]]
-                       g = match.fun(g, descend = FALSE)
+                       g = match.fun(g)
                   if (eval(tof) && verbose) {cat('decoding type \"double\"...\n')
                   } else if (verbose) (cat('decoding type \"integer(ish)\"...\r'))
                      out = apply(x, 1L, g, n.x, simplify = TRUE)

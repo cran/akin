@@ -46,8 +46,8 @@ print(x); print(b)
 
 # 2. Type "logical" with missing values
 
-y = c(TRUE, TRUE, NA, FALSE, TRUE, NA) # logical, length 6 with missing values
-typeof(y)
+y = c(TRUE, TRUE, NA, FALSE, TRUE, NA)
+typeof(y)                              # logical, length 6 with missing values
 a = oneHot(y, encode, 'matrix')
 print(a)                               # a dense matrix
 b = oneHot(a, decode)                  # revert
@@ -58,7 +58,7 @@ print(x); print(b)
 # 3. iris data
 
 data(iris)
-a = lapply(iris, oneHot, encode)       # encode entire data
+a = lapply(iris, oneHot, encode)       # encode entire data set
 b = as.data.frame(
          lapply(a, oneHot, decode)     # revert
      )
@@ -68,7 +68,7 @@ identical(iris, b)                     # TRUE. Now, replace iris data with
 # 4. Illicit states in one-hot encoding
 
 `3.41` = c(1,0,0,1,1,0,0,1)            # encoded type "double"
-`0.12` = c(0,1,0,0,0,1,1,0)
+`0.12` = c(0,1,0,0,0,1,1,0)            # encoded type "double"
  a = cbind(`3.41`, `0.12`)             # form encoded matrix
  print(a)                              # matrix resembling one-hot encoding
  x = oneHot(a, decode)                 # illicit state detected
@@ -77,4 +77,4 @@ identical(iris, b)                     # TRUE. Now, replace iris data with
 }
 
 }
-\keyword{conversion}
+\keyword{numeric}

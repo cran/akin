@@ -4,13 +4,13 @@
 #'
 #' @param readpath character length 1. Full path to the source file
 #' @param writepath character length 1. Full path to the destination file
-#' @param rows integer length 1. Number of rows in each subset. Internally, it determines the total
+#' @param rows integer length 1. Number of rows in each subset. Internally, this determines the total
 #'    number of subsets before the vertical split
 #' @param splits integer, length 1. Number of vertical data splits in each above subset. See [splitV]
 #' @param ... extra arguments to [splitH] e.g. \code{dropcols} for columns dropped from source data
 #'
 #' @details Facilitates local operations on small size tiles by partitioning the data horizontally and vertically.
-#' The list of tiles can be written to disk as "rds" file when a \code{writepath} destination is given. The written
+#' The list of tiles can be written to disk as an "rds" file when a \code{writepath} destination is given. The written
 #' data can then be read entirely or in subsets (see Example 2).
 #'
 #' NOTE: This utility uses background processing. Check "Security Considerations" in \strong{callr} package documentation.
@@ -59,10 +59,11 @@ tileData = function(readpath, writepath = NULL, rows, splits, ...) {
                 v = listenv()
          readpath = if (file.exists(readpath)) {normalizePath(readpath)
                     } else {stop('no file at source location!', call. = FALSE)}
-             info = match.fun(info, descend = FALSE)
+             info = match.fun(info)
              dims = r_bg(function(info, readpath) {
                                           info(readpath, show.info = FALSE)
                             }, args = list(info, readpath), user_profile = FALSE, supervise = TRUE)
+             on.exit(try(dims$kill()), add = TRUE)
                 r = splitH(readpath)
               if('ready' %in% dims$poll_io(100)['process']) {
                            tot = dims$get_result()[[1L]]

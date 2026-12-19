@@ -23,8 +23,8 @@ findLoc(
 \item{chain}{(named) character, length 1 or a (named) list of such characters such as a
 list of protein chains obtained from a \emph{fasta} file. White space is removed}
 
-\item{outlist}{logical. Default, FALSE, the output is a (named) integer vector of locations. Otherwise,
-it is a (named) list of location vectors, each corresponding to a chain in a list of chains}
+\item{outlist}{logical. Default, FALSE, the output is a (named) integer vector of locations. TRUE,
+a (named) list of location vectors, each corresponding to a chain in a list of chains}
 
 \item{named}{logical. Default, FALSE. Output is not named. Otherwise, the output is named}
 
@@ -38,7 +38,7 @@ returns the rightmost location, e.g. closest to the C-terminus of a protein chai
 \item{ignore.case, perl, fixed, useBytes}{arguments to \link[base:gregexpr]{base::gregexpr}}
 }
 \value{
-A (named) integer or a (named) list of integer vectors of \code{subchain} locations inside the \code{chain}.
+A (named) integer or a (named) list of integer vectors of \code{subchain} locations inside \code{chain}(s).
 }
 \description{
 Finds all locations of a \emph{known} character substring inside a character string.
@@ -69,7 +69,7 @@ chain = chain[[1]]
 findLoc(subchain, chain, all. = TRUE)
 findLoc(subchain, chain, which = max)
 findLoc(subchain, chain)                                               # default location
-findLoc(subchain, chain, which = max, ignore.case = FALSE)             # not ignoring the case
+findLoc(subchain, chain, which = max, ignore.case = FALSE)             # Error
 
 }
 
@@ -77,4 +77,4 @@ findLoc(subchain, chain, which = max, ignore.case = FALSE)             # not ign
 \seealso{
 \link[base]{gregexpr}
 }
-\keyword{Proteomics}
+\keyword{proteomics}

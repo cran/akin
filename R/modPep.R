@@ -16,19 +16,19 @@
 #' remains consistent throughout and the \code{inbracket} type \emph{be different} from \code{wrap}ping type.
 #' No extra characters are removed from result when \code{except = rmve = NULL}.
 #'
-#' This utility covers most data representation styles for modified peptide. However, clean data results are not guaranteed.
+#' This utility covers most data representation styles for modified peptide. Clean results are not guaranteed.
 #' The template for letter casing accepted for modified peptide and for modifications should match those presented in Examples:
 #' upper case for peptide and mixed case for modifications.
 #'
 #' @return A 'data.table' class data frame containing the unmodified peptide, the modified peptide, the modification site
 #' (i.e. the amino acid code letter and location inside the peptide) and the associated modification(s). In case of monoisotopic
-#' mass extraction, monoisotopic mass values populate column "Modification" as "character" types. Multiple modifications (identical
+#' mass extraction, monoisotopic mass values populate column "Modification" as character type. Multiple modifications (identical
 #' or not) found at the same site are listed as many times as they appear at that site. Unmodified, endogenous peptides are listed
 #' with no other information. Empty strings are listed as such with a warning.
 #'
 #' @seealso \link[base]{regex}
 #'
-#' @keywords Proteomics
+#' @keywords proteomics
 #'
 #' @export
 #'

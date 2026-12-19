@@ -7,7 +7,7 @@
 tileHot(readpath, rows, splits, omc = "dgCMatrix", ...)
 }
 \arguments{
-\item{readpath}{character, length 1. Path to source data that is readable with \link[data.table:fread]{data.table::fread}}
+\item{readpath}{character, length 1. Path to a source data that is readable with \link[data.table:fread]{data.table::fread}}
 
 \item{rows}{integer length 1. Number of rows in each data subset. Internally, it determines the total
 number of subsets before the vertical split}
@@ -18,7 +18,7 @@ very wide data frames. When \code{splits = 0}, no vertical splitting occurs}
 \item{omc}{character length 1. \strong{O}utput \strong{m}atrix \strong{c}lass. Default, "dgCMatrix". Other option:
 "matrix"}
 
-\item{...}{reserved for \link{splitH} function arguments, such as \code{dropcols} or \code{orn = TRUE} which is needed for
+\item{...}{reserved for \link{splitH} function arguments, such as \code{dropcols} or \code{orn = TRUE} which is required for
 single matrix output}
 }
 \value{
@@ -44,16 +44,16 @@ NOTE 4: In all above cases, specific encoded variables can be obtained with \lin
 \link{oneHot} \emph{decoded} variables extracted from matrix outputs return named vectors having row numbers as names.
 }
 \description{
-One-hot encodes tiled data.
+Tiles and one-hot encodes tiled data.
 }
 \details{
 This utility reads the data in disjoint subsets, tiles them and then one-hot encodes each tile. Encoded
-tiles are returned as nested list of matrices, as a single matrix, as data frame or as a two-component data frame
+tiles are returned as nested list of matrices, as a single matrix, as a data frame or as a two-component data frame
 and sparse matrix list, decided through combinations of \code{dropcols}, \code{omc} and \code{orn} values.
 
 NOTE 1: traceability is assured by assembling the data as character names and values from columns marked for encoding.
-As side effect, at run time the encoding is reported as being applied to "integer(ish)" values only with no loss in
-accuracy. Empty source data columns gain the "NA" suffix and become single-column, single-valued matrices.
+As side effect, at run time, the encoding is reported as being applied to "integer(ish)" values only with no loss in
+accuracy. Empty source data columns gain suffix "NA" and become single-column, single-value matrices.
 
 NOTE 2: this utility implements background, processing. Check "Security Considerations" in \strong{callr}
 package documentation.
@@ -115,7 +115,7 @@ all.equal(iris, dd)                                        # low cardinality "Sp
 m = tileHot(readpath = tempf                               # low cardinality "Species"
           , rows = 14
           , splits = 3
-          , orn = TRUE,                                    # needed for matrix output
+          , orn = TRUE                                     # needed for matrix output
           , print = FALSE)
 print(m)                                                   # 150x126 sparse matrix
 
@@ -160,4 +160,4 @@ unlink(tempf)
 \seealso{
 \link{splitH}, \link{splitV}, \link{oneHot}, \link[listenv]{listenv}, \link[Matrix]{Matrix}
 }
-\keyword{conversion}
+\keyword{numeric}

@@ -104,3 +104,15 @@ Added function 'common' which identifies common substrings inside a pair of chai
   
 * Moved package 'RcppAlgos' from Imports to Depends and updated NAMESPACE by including 'RcppAlgos'.
 
+# akin 0.3.8
+
+* Reviewed the Manual and expanded some Examples.
+
+* Function 'fcommon' received the alias 'common'.
+
+* Added function 'numSeq' which calculates intermediate terms of numeric sequences.
+
+* Added function 'thebar' which adds an unnormalized activity bar to functions.
+
+* Function 'cover' now returns a list when valid. = TRUE.
+

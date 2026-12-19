@@ -13,8 +13,8 @@
 #'
 #' @details
 #' Normalization (scaling) can be applied locally on subsets of \code{x} when User inputs the values in the \code{...} list.
-#' Otherwise, the scaling is global i.e. it is applied to \code{x} as a whole. No assumptions regarding the underlying distribution
-#' of \code{x} are made.
+#' Otherwise, the scaling is global i.e. it is applied to \code{x} as a whole. No assumption regarding the underlying distribution
+#' of \code{x} is made.
 #'
 #' \code{how != relu}. When \code{...} is empty, the function uses the sample statistics of \code{x} e.g. the mean, range
 #' or standard deviation. Otherwise, it uses values inputted by User case in which, \emph{location-scale} normalization
@@ -22,7 +22,7 @@
 #' value first and \code{sd(x) > 0} or any other positive value second. In particular, \emph{location} normalization works similarly
 #' but with the second value = 1. Other location types, e.g. x/max(x), are obtainable.
 #'
-#' NOTE: when \code{...} is populated with custom values, all other arguments should be present and named (see Examples).
+#' NOTE: when \code{...} is populated with custom values, all other arguments should be present in call and named (see Examples).
 #'
 #' \code{how = relu}. This option acts as numeric thresholding locally as well as globally. It stands for \strong{re}ctified
 #' \strong{l}inear \strong{u}nit and involves no statistics. It applies to numeric types that have ordering property (double,
@@ -37,7 +37,7 @@
 #' @references \href{https://en.wikipedia.org/wiki/Ancillary_statistic}{Ancillary
 #'   Statistic} for location and location-scale distributions
 #'
-#'@keywords thresholding
+#'@keywords numeric
 #'
 #' @export
 #'
@@ -48,8 +48,8 @@
 #' # 1. ReLU thresholding
 #'
 #' x = { set.seed(223); sort(runif(10, -3, 3)) }
-#' y = score(x, relu, 'positive'); y
-#' z = score(x, relu, 'negative'); z
+#' y = score(x, relu, 'positive'); print(y)
+#' z = score(x, relu, 'negative'); print(z)
 #'
 #' # 1.1 ReLU Plot
 #' olp = par(no.readonly = TRUE)
@@ -69,27 +69,27 @@
 #' x = 1:10
 #' M = max(x)
 #' std = 1
-#' a = score(x, stdev, NULL, M, std); a
+#' a = score(x, stdev, NULL, M, std); print(a)
 #'
 #' # 2.2 Location (e.g. "x/max(x)")
 #' m = 0                                                            # the mean
 #' M = max(x)                                                       # or any value
-#' b = score(x, range, NULL, m, M); b
+#' b = score(x, range, NULL, m, M); print(b)
 #'
 #' # 2.3 Location-scale (e.g. "(x - max(x))/sd(x)")
 #' M = max(x)                                                       # or any value
 #' std = sd(x)                                                      # or any value > 0
-#' c = score(x, stdev, NULL, M, std); c
+#' c = score(x, stdev, NULL, M, std); print(c)
 #'
 #' # m, M and std above can be replaced with any values decided by User
 #'
 #' # 3. Classical normalization
 #'
 #' # 3.1 Range
-#' d = score(x, range); d
+#' d = score(x, range); print(d)
 #'
 #' # 3.2 z-score
-#' e = score(x, stdev); e
+#' e = score(x, stdev); print(e)
 #'
 #' # 4. Local vs. global z-score normalization
 #'
@@ -135,7 +135,7 @@ score = function(x, how, filter = NULL, ...) {
                         M = ..2
                     if (any(!is.numeric(m), !is.numeric(M))) stop('quantities must be numeric!', call. = FALSE)
                          }
-                       if(!is.null(m) && !is.null(M)) r = max(m, M) - min(m, M)
+                       r = if(!is.null(m) && !is.null(M)) max(m, M) - min(m, M)
                        x[1:n.x] <- (x - min(m, M))/r
                        }
                 , stdev = {

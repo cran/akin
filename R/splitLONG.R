@@ -6,8 +6,8 @@
 #' @param splits integer, length 1, of value <= \code{ncol(data)}. The number of disjoint
 #'   selections (i.e. vertical splits). When \code{splits = 0}, there are no splits
 #'
-#' @details The smaller the \code{splits} value, the wider the column groups. Column order from
-#' source data is not preserved
+#' @details The smaller the \code{splits} value, the wider the column groups. Source data column order
+#' is not preserved
 #'
 #' @returns An exhaustive \link[listenv]{listenv} of disjoint column groups from original data
 #'
@@ -32,7 +32,7 @@
 splitV = function(data, splits) {
                 dt = if (!is.data.table(data)) as.data.table(data) else data
               l.dt = length(dt); n.dt = names(dt)
-            rename = match.fun(rename, descend = FALSE)
+            rename = match.fun(rename)
                stopifnot('splits value is larger than total number of columns' = splits <= l.dt)
                  y = data.table(x = n.dt, s = if (splits > 0) 1:l.dt %% splits + 1L else 1L)[order(s)]
                 ll = listenv()

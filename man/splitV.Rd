@@ -19,8 +19,8 @@ An exhaustive \link[listenv]{listenv} of disjoint column groups from original da
 Splits data into unequal and disjoint groups of columns (i.e. vertical splits)
 }
 \details{
-The smaller the \code{splits} value, the wider the column groups. Column order from
-source data is not preserved
+The smaller the \code{splits} value, the wider the column groups. Source data column order
+is not preserved
 }
 \examples{
 

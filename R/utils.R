@@ -1,3 +1,19 @@
+#' @title Exit Rules For Function "thebar"
+#' @keywords internal
+#' @noRd
+#'
+
+exitRules = function(process, allowMsg) {
+                   on.exit({
+                          cat(process$read_all_error(), sep = '')
+                  if (isTRUE(allowMsg)) {
+                          cat('\n', process$read_all_output(), sep = '')
+                         }
+                          try(process$kill_tree(), silent = FALSE)
+          }, add = TRUE)
+}
+
+
 #' @title Conditions For Function "cover"
 #'
 #' @keywords internal
@@ -14,15 +30,14 @@
 #'
 
    frec = function(x) {
-              a = NULL
-              n = nchar(x)
+              a = NULL; n = nchar(x)
              for (i in 1:n) {
                for(j in i:n) {
+                   if (j < i + 1L) next
                    a <- c(a, substr(x, i, j))
-               if (j == i) next
                 }
-            }
-     unique(a[nchar(a) > 1L])
+               }
+      unique(a)
    }
 
 
@@ -57,13 +72,14 @@ shifty = substitute(
 #' @noRd
 #'
 
-kl = quote(function() {
+kl = quote(
+        function() {
              k = list(); kk = list()
-             eval(shifty)
+             eval.parent(shifty, 0L)
             kl = unique(c(k0, kk0, k, kk))
-  kl[lengths(kl) > 1L]
-})
-
+             kl[lengths(kl) > 1L]
+          }
+      )
 
 #' @title Character Sequence Validation Used In Function "fcommon"
 #' @description Checks indices for internal sequences (contiguous values)
@@ -99,7 +115,7 @@ kl = quote(function() {
 #'
 
  CALLs = as.call(
-   c(quote(list), id = substitute(sample(row, if(length(size) > 0L) size = unique(size) else size = size, replace = replace, prob = if (!is.null(eval(dis))) abs(do.call(dis, args)))
+   c(quote(list), id = substitute(sample(row, size = if(length(size) > 0L) unique(size) else size, replace = replace, prob = if (!is.null(dis)) abs(do.call(dis, args)))
                 , env = list(size = quote(size), replace = quote(replace), args = quote(args), dis = quote(dis))))
    )
 
